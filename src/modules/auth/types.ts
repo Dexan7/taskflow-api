@@ -16,3 +16,8 @@ export interface LoginResult {
   accessSessionTtl: number;
   refreshSessionTtl: number;
 }
+
+export interface RefreshResult {
+  accessSessionId: string;
+  accessSessionTtl: number;
+}

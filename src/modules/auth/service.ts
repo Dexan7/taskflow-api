@@ -1,22 +1,25 @@
 import crypto from "node:crypto";
-import type { LoginResult, Session, SessionUser } from "./types.js";
+import type {
+  LoginResult,
+  RefreshResult,
+  Session,
+  SessionUser,
+} from "./types.js";
 import { ACCESS_SESSION_TTL, REFRESH_SESSION_TTL } from "./config.js";
-
-const accessSessions = new Map<string, Session>();
-const refreshSessions = new Map<string, Session>();
+import * as sessionRepository from "./repository.js";
 
 function createSessionId(): string {
   return crypto.randomUUID();
 }
 
 function createSession(
-  sessions: Map<string, Session>,
+  saveSession: (id: string, session: Session) => void,
   userId: string,
   ttl: number,
 ): string {
   const sessionId = createSessionId();
 
-  sessions.set(sessionId, {
+  saveSession(sessionId, {
     userId,
     expiresAt: Date.now() + ttl,
   });
@@ -24,22 +27,23 @@ function createSession(
   return sessionId;
 }
 
-export function getValidSession(
-  sessions: Map<string, Session>,
+function getValidSession(
+  getSession: (id: string) => Session | undefined,
+  deleteSession: (id: string) => void,
   sessionId?: string,
 ): Session | null {
   if (!sessionId) {
     return null;
   }
 
-  const session = sessions.get(sessionId);
+  const session = getSession(sessionId);
 
   if (!session) {
     return null;
   }
 
   if (session.expiresAt <= Date.now()) {
-    sessions.delete(sessionId);
+    deleteSession(sessionId);
     return null;
   }
 
@@ -54,13 +58,13 @@ const mockUser: SessionUser = {
 
 export function login(email: string, _password: string): LoginResult {
   const accessSessionId = createSession(
-    accessSessions,
+    sessionRepository.saveAccessSession,
     mockUser.id,
     ACCESS_SESSION_TTL,
   );
 
   const refreshSessionId = createSession(
-    refreshSessions,
+    sessionRepository.saveRefreshSession,
     mockUser.id,
     REFRESH_SESSION_TTL,
   );
@@ -78,11 +82,45 @@ export function login(email: string, _password: string): LoginResult {
 }
 
 export function getCurrentUser(accessSessionId?: string): SessionUser | null {
-  const session = getValidSession(accessSessions, accessSessionId);
+  const session = getValidSession(
+    sessionRepository.getAccessSession,
+    sessionRepository.deleteAccessSession,
+    accessSessionId,
+  );
 
   if (!session) {
     return null;
   }
 
   return mockUser;
+}
+
+export function refreshSession(
+  refreshSessionId?: string,
+  previousAccessSessionId?: string,
+): RefreshResult | null {
+  const refreshSession = getValidSession(
+    sessionRepository.getRefreshSession,
+    sessionRepository.deleteRefreshSession,
+    refreshSessionId,
+  );
+
+  if (!refreshSession) {
+    return null;
+  }
+
+  if (previousAccessSessionId) {
+    sessionRepository.deleteAccessSession(previousAccessSessionId);
+  }
+
+  const accessSessionId = createSession(
+    sessionRepository.saveAccessSession,
+    refreshSession.userId,
+    ACCESS_SESSION_TTL,
+  );
+
+  return {
+    accessSessionId,
+    accessSessionTtl: ACCESS_SESSION_TTL,
+  };
 }

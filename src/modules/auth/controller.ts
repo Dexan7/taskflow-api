@@ -37,3 +37,29 @@ export function me(request: Request, response: Response) {
     user: request.user,
   });
 }
+
+export function refresh(request: Request, response: Response) {
+  const refreshSessionId = request.cookies[REFRESH_COOKIE] as
+    string | undefined;
+  const previousAccessSessionId = request.cookies[ACCESS_COOKIE] as
+    string | undefined;
+
+  const result = authService.refreshSession(
+    refreshSessionId,
+    previousAccessSessionId,
+  );
+
+  if (!result) {
+    response.status(401).json({
+      message: "Session expired",
+    });
+    return;
+  }
+
+  response.cookie(ACCESS_COOKIE, result.accessSessionId, {
+    ...cookieOptions,
+    maxAge: result.accessSessionTtl,
+  });
+
+  response.sendStatus(204);
+}
