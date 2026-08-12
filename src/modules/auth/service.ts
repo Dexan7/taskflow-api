@@ -124,3 +124,16 @@ export function refreshSession(
     accessSessionTtl: ACCESS_SESSION_TTL,
   };
 }
+
+export function logout(
+  accessSessionId?: string,
+  refreshSessionId?: string,
+): void {
+  if (accessSessionId) {
+    sessionRepository.deleteAccessSession(accessSessionId);
+  }
+
+  if (refreshSessionId) {
+    sessionRepository.deleteRefreshSession(refreshSessionId);
+  }
+}

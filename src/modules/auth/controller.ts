@@ -63,3 +63,16 @@ export function refresh(request: Request, response: Response) {
 
   response.sendStatus(204);
 }
+
+export function logout(request: Request, response: Response) {
+  const accessSessionId = request.cookies[ACCESS_COOKIE] as string | undefined;
+  const refreshSessionId = request.cookies[REFRESH_COOKIE] as
+    string | undefined;
+
+  authService.logout(accessSessionId, refreshSessionId);
+
+  response.clearCookie(ACCESS_COOKIE, cookieOptions);
+  response.clearCookie(REFRESH_COOKIE, cookieOptions);
+
+  response.sendStatus(204);
+}
