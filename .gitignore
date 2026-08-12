@@ -27,3 +27,5 @@ Thumbs.db
 .idea/usage.statistics.xml
 
 .vscode/
+
+http/http-client.private.env.json
