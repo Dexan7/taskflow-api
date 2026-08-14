@@ -101,6 +101,24 @@ export async function login(
   };
 }
 
+export async function register(
+  name: string,
+  email: string,
+  password: string,
+): Promise<SessionUser | null> {
+  const existingUser = await authRepository.findByEmail(email);
+
+  if (existingUser) {
+    return null;
+  }
+
+  const passwordHash = await bcrypt.hash(password, 12);
+
+  const user = await authRepository.create(name, email, passwordHash);
+
+  return toSessionUser(user);
+}
+
 export async function getCurrentUser(
   accessSessionId?: string,
 ): Promise<SessionUser | null> {

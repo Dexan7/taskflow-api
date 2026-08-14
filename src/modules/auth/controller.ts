@@ -41,6 +41,27 @@ export async function login(
   });
 }
 
+export async function register(
+  request: Request,
+  response: Response,
+): Promise<void> {
+  const { name, email, password } = request.body;
+
+  const result = await authService.register(name, email, password);
+
+  if (!result) {
+    response.status(409).json({
+      message: "Email already exists",
+    });
+
+    return;
+  }
+
+  response.status(201).json({
+    user: result,
+  });
+}
+
 export async function me(request: Request, response: Response) {
   response.json({
     user: request.user,
