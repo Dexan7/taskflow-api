@@ -8,6 +8,7 @@ import { authRouter } from "./modules/auth/routes";
 import { API_PREFIX } from "./config/constants";
 import { projectsRouter } from "./modules/projects/routes.js";
 import { boardsRouter } from "./modules/boards/routes";
+import { columnsRouter } from "./modules/columns/routes";
 
 export function createApp() {
   const app = express();
@@ -32,5 +33,6 @@ export function createApp() {
 
   app.use("/api", boardsRouter);
 
+  app.use("/api", columnsRouter);
   return app;
 }

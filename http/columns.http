@@ -1,0 +1,78 @@
+### Login
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123456"
+}
+
+###
+
+### Create project
+
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "TaskFlow",
+  "description": "Kanban board"
+}
+
+> {%
+  client.global.set("projectId", response.body.project.id);
+%}
+
+###
+
+### Create board
+
+POST {{host}}/api/projects/{{projectId}}/boards
+Content-Type: application/json
+
+{
+  "name": "Main Board"
+}
+
+> {%
+  client.global.set("boardId", response.body.board.id);
+%}
+
+###
+
+### Create column
+
+POST {{host}}/api/boards/{{boardId}}/columns
+Content-Type: application/json
+
+{
+  "name": "To Do"
+}
+
+> {%
+  client.global.set("columnId", response.body.column.id);
+%}
+
+###
+
+### Get columns
+
+GET {{host}}/api/boards/{{boardId}}/columns
+
+###
+
+### Update column
+
+PATCH {{host}}/api/columns/{{columnId}}
+Content-Type: application/json
+
+{
+  "name": "In Progress"
+}
+
+###
+
+### Delete column
+
+DELETE {{host}}/api/columns/{{columnId}}

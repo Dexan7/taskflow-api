@@ -82,3 +82,25 @@ export function deleteBoard(ownerId: string, boardId: string): boolean | null {
 
   return boardRepository.remove(boardId);
 }
+
+export function getBoardByIdForOwner(
+  boardId: string,
+  ownerId: string,
+): Board | null {
+  const board = boardRepository.findById(boardId);
+
+  if (!board) {
+    return null;
+  }
+
+  const project = projectService.getProjectByIdForOwner(
+    board.projectId,
+    ownerId,
+  );
+
+  if (!project) {
+    return null;
+  }
+
+  return board;
+}
