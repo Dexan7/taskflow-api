@@ -12,10 +12,13 @@ type TaskParams = {
   taskId: string;
 };
 
-export function getTasks(request: Request<ColumnParams>, response: Response) {
+export async function getTasks(
+  request: Request<ColumnParams>,
+  response: Response,
+) {
   const { columnId } = request.params;
 
-  const tasks = taskService.getTasks(request.user!.id, columnId);
+  const tasks = await taskService.getTasks(request.user!.id, columnId);
 
   if (!tasks) {
     response.status(404).json({
@@ -30,7 +33,10 @@ export function getTasks(request: Request<ColumnParams>, response: Response) {
   });
 }
 
-export function createTask(request: Request<ColumnParams>, response: Response) {
+export async function createTask(
+  request: Request<ColumnParams>,
+  response: Response,
+) {
   const { columnId } = request.params;
 
   const { title, description } = request.body as {
@@ -55,7 +61,7 @@ export function createTask(request: Request<ColumnParams>, response: Response) {
     input.description = description;
   }
 
-  const task = taskService.createTask(request.user!.id, input);
+  const task = await taskService.createTask(request.user!.id, input);
 
   if (!task) {
     response.status(404).json({
@@ -70,7 +76,10 @@ export function createTask(request: Request<ColumnParams>, response: Response) {
   });
 }
 
-export function updateTask(request: Request<TaskParams>, response: Response) {
+export async function updateTask(
+  request: Request<TaskParams>,
+  response: Response,
+) {
   const { taskId } = request.params;
 
   const { title, description } = request.body as {
@@ -96,7 +105,7 @@ export function updateTask(request: Request<TaskParams>, response: Response) {
     input.description = description;
   }
 
-  const task = taskService.updateTask(request.user!.id, taskId, input);
+  const task = await taskService.updateTask(request.user!.id, taskId, input);
 
   if (!task) {
     response.status(404).json({
@@ -111,10 +120,13 @@ export function updateTask(request: Request<TaskParams>, response: Response) {
   });
 }
 
-export function deleteTask(request: Request<TaskParams>, response: Response) {
+export async function deleteTask(
+  request: Request<TaskParams>,
+  response: Response,
+) {
   const { taskId } = request.params;
 
-  const deleted = taskService.deleteTask(request.user!.id, taskId);
+  const deleted = await taskService.deleteTask(request.user!.id, taskId);
 
   if (!deleted) {
     response.status(404).json({

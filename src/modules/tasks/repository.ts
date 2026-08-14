@@ -1,41 +1,98 @@
-import type { Task } from "./types.js";
+import { prisma } from "../../db/prisma.js";
 
-const tasks: Task[] = [];
+import type { CreateTaskInput, Task, UpdateTaskInput } from "./types.js";
 
-export function findAllByColumnId(columnId: string): Task[] {
-  return tasks.filter((task) => task.columnId === columnId);
-}
+function toTask(task: {
+  id: string;
+  columnId: string;
+  title: string;
+  description: string | null;
+  order: number;
+}): Task {
+  const result: Task = {
+    id: task.id,
+    columnId: task.columnId,
+    title: task.title,
+    order: task.order,
+  };
 
-export function findById(id: string): Task | undefined {
-  return tasks.find((task) => task.id === id);
-}
-
-export function save(task: Task): Task {
-  tasks.push(task);
-
-  return task;
-}
-
-export function update(task: Task): Task {
-  const index = tasks.findIndex((item) => item.id === task.id);
-
-  if (index === -1) {
-    return task;
+  if (task.description !== null) {
+    result.description = task.description;
   }
 
-  tasks[index] = task;
-
-  return task;
+  return result;
 }
 
-export function remove(id: string): boolean {
-  const index = tasks.findIndex((task) => task.id === id);
+export async function findAllByColumnId(columnId: string): Promise<Task[]> {
+  const tasks = await prisma.task.findMany({
+    where: {
+      columnId,
+    },
+    orderBy: {
+      order: "asc",
+    },
+  });
 
-  if (index === -1) {
-    return false;
+  return tasks.map(toTask);
+}
+
+export async function findById(id: string): Promise<Task | null> {
+  const task = await prisma.task.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  return task ? toTask(task) : null;
+}
+
+export async function save(
+  input: CreateTaskInput,
+  order: number,
+): Promise<Task> {
+  const task = await prisma.task.create({
+    data: {
+      columnId: input.columnId,
+      title: input.title,
+      description: input.description ?? null,
+      order,
+    },
+  });
+
+  return toTask(task);
+}
+
+export async function update(
+  id: string,
+  input: UpdateTaskInput,
+): Promise<Task> {
+  const data: {
+    title?: string;
+    description?: string;
+  } = {};
+
+  if (input.title !== undefined) {
+    data.title = input.title;
   }
 
-  tasks.splice(index, 1);
+  if (input.description !== undefined) {
+    data.description = input.description;
+  }
 
-  return true;
+  const task = await prisma.task.update({
+    where: {
+      id,
+    },
+    data,
+  });
+
+  return toTask(task);
+}
+
+export async function remove(id: string): Promise<void> {
+  await prisma.task.delete({
+    where: {
+      id,
+    },
+  });
 }
