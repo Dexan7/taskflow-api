@@ -40,16 +40,8 @@ export async function createColumn(
   const { boardId } = request.params;
 
   const { name } = request.body as {
-    name?: string;
+    name: string;
   };
-
-  if (!name) {
-    response.status(400).json({
-      message: "Column name is required",
-    });
-
-    return;
-  }
 
   const input: CreateColumnInput = {
     boardId,
@@ -78,16 +70,8 @@ export async function updateColumn(
   const { columnId } = request.params;
 
   const { name } = request.body as {
-    name?: string;
+    name: string;
   };
-
-  if (name === undefined) {
-    response.status(400).json({
-      message: "Nothing to update",
-    });
-
-    return;
-  }
 
   const input: UpdateColumnInput = {
     name,

@@ -8,8 +8,6 @@ Content-Type: application/json
   "password": "123456"
 }
 
-###
-
 ### Create project
 
 POST {{host}}/api/projects
@@ -24,8 +22,6 @@ Content-Type: application/json
   client.global.set("projectId", response.body.project.id);
 %}
 
-###
-
 ### Create board
 
 POST {{host}}/api/projects/{{projectId}}/boards
@@ -38,8 +34,6 @@ Content-Type: application/json
 > {%
   client.global.set("boardId", response.body.board.id);
 %}
-
-###
 
 ### Create column
 
@@ -54,13 +48,11 @@ Content-Type: application/json
   client.global.set("columnId", response.body.column.id);
 %}
 
-###
 
 ### Get columns
 
 GET {{host}}/api/boards/{{boardId}}/columns
 
-###
 
 ### Update column
 
@@ -71,7 +63,6 @@ Content-Type: application/json
   "name": "In Progress"
 }
 
-###
 
 ### Delete column
 
