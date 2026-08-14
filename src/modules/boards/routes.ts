@@ -1,18 +1,33 @@
 import { Router } from "express";
 
+import { validate } from "../../middlewares/validate.js";
+import { requireAuth } from "../auth/middleware.js";
+
 import {
   createBoard,
+  deleteBoard,
   getBoards,
   updateBoard,
-  deleteBoard,
 } from "./controller.js";
-import { requireAuth } from "../auth/middleware.js";
+
+import { createBoardSchema, updateBoardSchema } from "./schema.js";
 
 export const boardsRouter = Router();
 
 boardsRouter.use(requireAuth);
 
 boardsRouter.get("/projects/:projectId/boards", getBoards);
-boardsRouter.post("/projects/:projectId/boards", createBoard);
-boardsRouter.patch("/boards/:boardId", updateBoard);
+
+boardsRouter.post(
+  "/projects/:projectId/boards",
+  validate(createBoardSchema),
+  createBoard,
+);
+
+boardsRouter.patch(
+  "/boards/:boardId",
+  validate(updateBoardSchema),
+  updateBoard,
+);
+
 boardsRouter.delete("/boards/:boardId", deleteBoard);

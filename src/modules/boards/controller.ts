@@ -1,32 +1,22 @@
 import type { Request, Response } from "express";
 
 import * as boardService from "./service.js";
-
 import type { CreateBoardInput, UpdateBoardInput } from "./types.js";
-
-type ProjectParams = {
-  projectId: string;
-};
 
 type BoardParams = {
   boardId: string;
 };
 
-export async function getBoards(
-  request: Request<ProjectParams>,
-  response: Response,
-) {
-  const { projectId } = request.params;
+type ProjectParams = {
+  projectId: string;
+};
+
+export async function getBoards(request: Request, response: Response) {
+  const { projectId } = request.query as {
+    projectId: string;
+  };
 
   const boards = await boardService.getBoards(request.user!.id, projectId);
-
-  if (!boards) {
-    response.status(404).json({
-      message: "Project not found",
-    });
-
-    return;
-  }
 
   response.json({
     boards,
@@ -38,18 +28,9 @@ export async function createBoard(
   response: Response,
 ) {
   const { projectId } = request.params;
-
   const { name } = request.body as {
-    name?: string;
+    name: string;
   };
-
-  if (!name) {
-    response.status(400).json({
-      message: "Board name is required",
-    });
-
-    return;
-  }
 
   const input: CreateBoardInput = {
     projectId,
@@ -75,13 +56,7 @@ export async function updateBoard(
   request: Request<BoardParams>,
   response: Response,
 ) {
-  const { boardId } = request.params;
-
-  const { name } = request.body as {
-    name?: string;
-  };
-
-  if (name === undefined) {
+  if (Object.keys(request.body).length === 0) {
     response.status(400).json({
       message: "Nothing to update",
     });
@@ -89,13 +64,19 @@ export async function updateBoard(
     return;
   }
 
-  const input: UpdateBoardInput = {
-    name,
+  const body = request.body as {
+    name?: string;
   };
+
+  const input: UpdateBoardInput = {};
+
+  if (body.name !== undefined) {
+    input.name = body.name;
+  }
 
   const board = await boardService.updateBoard(
     request.user!.id,
-    boardId,
+    request.params.boardId,
     input,
   );
 
@@ -116,9 +97,10 @@ export async function deleteBoard(
   request: Request<BoardParams>,
   response: Response,
 ) {
-  const { boardId } = request.params;
-
-  const deleted = await boardService.deleteBoard(request.user!.id, boardId);
+  const deleted = await boardService.deleteBoard(
+    request.user!.id,
+    request.params.boardId,
+  );
 
   if (!deleted) {
     response.status(404).json({
