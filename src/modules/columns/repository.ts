@@ -1,38 +1,55 @@
-import type { Column } from "./types.js";
+import { prisma } from "../../db/prisma.js";
 
-const columns: Column[] = [];
+import type { Column, CreateColumnInput, UpdateColumnInput } from "./types.js";
 
-export function findAllByBoardId(boardId: string): Column[] {
-  return columns.filter((column) => column.boardId === boardId);
+export async function findAllByBoardId(boardId: string): Promise<Column[]> {
+  return prisma.column.findMany({
+    where: {
+      boardId,
+    },
+    orderBy: {
+      order: "asc",
+    },
+  });
 }
 
-export function findById(id: string): Column | undefined {
-  return columns.find((column) => column.id === id);
+export async function findById(id: string): Promise<Column | null> {
+  return prisma.column.findUnique({
+    where: {
+      id,
+    },
+  });
 }
 
-export function save(column: Column): Column {
-  columns.push(column);
-  return column;
+export async function save(
+  input: CreateColumnInput,
+  order: number,
+): Promise<Column> {
+  return prisma.column.create({
+    data: {
+      boardId: input.boardId,
+      name: input.name,
+      order,
+    },
+  });
 }
 
-export function update(column: Column): Column {
-  const index = columns.findIndex((item) => item.id === column.id);
-
-  if (index === -1) {
-    return column;
-  }
-
-  columns[index] = column;
-  return column;
+export async function update(
+  id: string,
+  input: UpdateColumnInput,
+): Promise<Column> {
+  return prisma.column.update({
+    where: {
+      id,
+    },
+    data: input,
+  });
 }
 
-export function remove(id: string): boolean {
-  const index = columns.findIndex((column) => column.id === id);
-
-  if (index === -1) {
-    return false;
-  }
-
-  columns.splice(index, 1);
-  return true;
+export async function remove(id: string): Promise<void> {
+  await prisma.column.delete({
+    where: {
+      id,
+    },
+  });
 }

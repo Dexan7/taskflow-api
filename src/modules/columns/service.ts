@@ -1,12 +1,13 @@
-import crypto from "node:crypto";
-
 import * as boardService from "../boards/service.js";
 import * as columnRepository from "./repository.js";
 
 import type { Column, CreateColumnInput, UpdateColumnInput } from "./types.js";
 
-export function getColumns(ownerId: string, boardId: string): Column[] | null {
-  const board = boardService.getBoardByIdForOwner(boardId, ownerId);
+export async function getColumns(
+  ownerId: string,
+  boardId: string,
+): Promise<Column[] | null> {
+  const board = await boardService.getBoardByIdForOwner(boardId, ownerId);
 
   if (!board) {
     return null;
@@ -15,82 +16,82 @@ export function getColumns(ownerId: string, boardId: string): Column[] | null {
   return columnRepository.findAllByBoardId(boardId);
 }
 
-export function createColumn(
+export async function createColumn(
   ownerId: string,
   input: CreateColumnInput,
-): Column | null {
-  const board = boardService.getBoardByIdForOwner(input.boardId, ownerId);
+): Promise<Column | null> {
+  const board = await boardService.getBoardByIdForOwner(input.boardId, ownerId);
 
   if (!board) {
     return null;
   }
 
-  const columns = columnRepository.findAllByBoardId(input.boardId);
+  const columns = await columnRepository.findAllByBoardId(input.boardId);
 
-  const column: Column = {
-    id: crypto.randomUUID(),
-    boardId: input.boardId,
-    name: input.name.trim(),
-    order: columns.length,
-  };
-
-  return columnRepository.save(column);
+  return columnRepository.save(input, columns.length);
 }
 
-export function updateColumn(
+export async function updateColumn(
   ownerId: string,
   columnId: string,
   input: UpdateColumnInput,
-): Column | null {
-  const column = columnRepository.findById(columnId);
+): Promise<Column | null> {
+  const column = await columnRepository.findById(columnId);
 
   if (!column) {
     return null;
   }
 
-  const board = boardService.getBoardByIdForOwner(column.boardId, ownerId);
+  const board = await boardService.getBoardByIdForOwner(
+    column.boardId,
+    ownerId,
+  );
 
   if (!board) {
     return null;
   }
 
-  if (input.name !== undefined) {
-    column.name = input.name.trim();
-  }
-
-  return columnRepository.update(column);
+  return columnRepository.update(columnId, input);
 }
 
-export function deleteColumn(
+export async function deleteColumn(
   ownerId: string,
   columnId: string,
-): boolean | null {
-  const column = columnRepository.findById(columnId);
+): Promise<boolean> {
+  const column = await columnRepository.findById(columnId);
 
   if (!column) {
-    return null;
+    return false;
   }
 
-  const board = boardService.getBoardByIdForOwner(column.boardId, ownerId);
+  const board = await boardService.getBoardByIdForOwner(
+    column.boardId,
+    ownerId,
+  );
 
   if (!board) {
-    return null;
+    return false;
   }
 
-  return columnRepository.remove(columnId);
+  await columnRepository.remove(columnId);
+
+  return true;
 }
 
-export function getColumnByIdForOwner(
+export async function getColumnByIdForOwner(
   columnId: string,
   ownerId: string,
-): Column | null {
-  const column = columnRepository.findById(columnId);
+): Promise<Column | null> {
+  const column = await columnRepository.findById(columnId);
 
   if (!column) {
     return null;
   }
 
-  const board = boardService.getBoardByIdForOwner(column.boardId, ownerId);
+  const board = await boardService.getBoardByIdForOwner(
+    column.boardId,
+    ownerId,
+  );
 
   if (!board) {
     return null;

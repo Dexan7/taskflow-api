@@ -12,10 +12,13 @@ type ColumnParams = {
   columnId: string;
 };
 
-export function getColumns(request: Request<BoardParams>, response: Response) {
+export async function getColumns(
+  request: Request<BoardParams>,
+  response: Response,
+) {
   const { boardId } = request.params;
 
-  const columns = columnService.getColumns(request.user!.id, boardId);
+  const columns = await columnService.getColumns(request.user!.id, boardId);
 
   if (!columns) {
     response.status(404).json({
@@ -30,7 +33,7 @@ export function getColumns(request: Request<BoardParams>, response: Response) {
   });
 }
 
-export function createColumn(
+export async function createColumn(
   request: Request<BoardParams>,
   response: Response,
 ) {
@@ -53,7 +56,7 @@ export function createColumn(
     name,
   };
 
-  const column = columnService.createColumn(request.user!.id, input);
+  const column = await columnService.createColumn(request.user!.id, input);
 
   if (!column) {
     response.status(404).json({
@@ -68,7 +71,7 @@ export function createColumn(
   });
 }
 
-export function updateColumn(
+export async function updateColumn(
   request: Request<ColumnParams>,
   response: Response,
 ) {
@@ -90,7 +93,11 @@ export function updateColumn(
     name,
   };
 
-  const column = columnService.updateColumn(request.user!.id, columnId, input);
+  const column = await columnService.updateColumn(
+    request.user!.id,
+    columnId,
+    input,
+  );
 
   if (!column) {
     response.status(404).json({
@@ -105,13 +112,13 @@ export function updateColumn(
   });
 }
 
-export function deleteColumn(
+export async function deleteColumn(
   request: Request<ColumnParams>,
   response: Response,
 ) {
   const { columnId } = request.params;
 
-  const deleted = columnService.deleteColumn(request.user!.id, columnId);
+  const deleted = await columnService.deleteColumn(request.user!.id, columnId);
 
   if (!deleted) {
     response.status(404).json({
