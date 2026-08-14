@@ -1,39 +1,94 @@
-import type { Project } from "./types.js";
+import { prisma } from "../../db/prisma.js";
 
-const projects: Project[] = [];
+import type {
+  CreateProjectInput,
+  Project,
+  UpdateProjectInput,
+} from "./types.js";
 
-export function findAllByOwnerId(ownerId: string): Project[] {
-  return projects.filter((project) => project.ownerId === ownerId);
+function toProject(project: {
+  id: string;
+  name: string;
+  description: string | null;
+  ownerId: string;
+}): Project {
+  return {
+    id: project.id,
+    name: project.name,
+    description: project.description ?? "",
+    ownerId: project.ownerId,
+  };
 }
 
-export function findById(id: string): Project | undefined {
-  return projects.find((project) => project.id === id);
+export async function findAllByOwnerId(ownerId: string): Promise<Project[]> {
+  const projects = await prisma.project.findMany({
+    where: {
+      ownerId,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
+
+  return projects.map(toProject);
 }
 
-export function save(project: Project): Project {
-  projects.push(project);
-  return project;
+export async function findById(id: string): Promise<Project | null> {
+  const project = await prisma.project.findUnique({
+    where: {
+      id,
+    },
+  });
+
+  return project ? toProject(project) : null;
 }
 
-export function remove(id: string): boolean {
-  const index = projects.findIndex((project) => project.id === id);
+export async function save(
+  ownerId: string,
+  input: CreateProjectInput,
+): Promise<Project> {
+  const project = await prisma.project.create({
+    data: {
+      ownerId,
+      name: input.name,
+      description: input.description ?? "",
+    },
+  });
 
-  if (index === -1) {
-    return false;
+  return toProject(project);
+}
+
+export async function update(
+  id: string,
+  input: UpdateProjectInput,
+): Promise<Project> {
+  const data: {
+    name?: string;
+    description?: string;
+  } = {};
+
+  if (input.name !== undefined) {
+    data.name = input.name;
   }
 
-  projects.splice(index, 1);
-  return true;
-}
-
-export function update(project: Project): Project {
-  const index = projects.findIndex((item) => item.id === project.id);
-
-  if (index === -1) {
-    throw new Error("Project not found");
+  if (input.description !== undefined) {
+    data.description = input.description;
   }
 
-  projects[index] = project;
+  const project = await prisma.project.update({
+    where: {
+      id,
+    },
+    data,
+  });
 
-  return project;
+  return toProject(project);
+}
+
+export async function remove(id: string): Promise<void> {
+  await prisma.project.delete({
+    where: {
+      id,
+    },
+  });
 }

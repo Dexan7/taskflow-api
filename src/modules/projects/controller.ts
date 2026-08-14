@@ -1,21 +1,22 @@
 import type { Request, Response } from "express";
+
 import * as projectService from "./service.js";
+
 import type { CreateProjectInput, UpdateProjectInput } from "./types.js";
 
 type ProjectParams = {
   projectId: string;
 };
 
-export function getProjects(request: Request, response: Response) {
-  const userId = request.user!.id;
-  const projects = projectService.getProjects(userId);
+export async function getProjects(request: Request, response: Response) {
+  const projects = await projectService.getProjects(request.user!.id);
 
   response.json({
     projects,
   });
 }
 
-export function createProject(request: Request, response: Response) {
+export async function createProject(request: Request, response: Response) {
   const { name, description } = request.body as {
     name?: string;
     description?: string;
@@ -25,6 +26,7 @@ export function createProject(request: Request, response: Response) {
     response.status(400).json({
       message: "Project name is required",
     });
+
     return;
   }
 
@@ -36,15 +38,14 @@ export function createProject(request: Request, response: Response) {
     input.description = description;
   }
 
-  const userId = request.user!.id;
-  const project = projectService.createProject(userId, input);
+  const project = await projectService.createProject(request.user!.id, input);
 
   response.status(201).json({
     project,
   });
 }
 
-export function updateProject(
+export async function updateProject(
   request: Request<ProjectParams>,
   response: Response,
 ) {
@@ -73,7 +74,7 @@ export function updateProject(
     input.description = description;
   }
 
-  const project = projectService.updateProject(
+  const project = await projectService.updateProject(
     request.user!.id,
     projectId,
     input,
@@ -92,13 +93,16 @@ export function updateProject(
   });
 }
 
-export function deleteProject(
+export async function deleteProject(
   request: Request<ProjectParams>,
   response: Response,
 ) {
   const { projectId } = request.params;
 
-  const deleted = projectService.deleteProject(request.user!.id, projectId);
+  const deleted = await projectService.deleteProject(
+    request.user!.id,
+    projectId,
+  );
 
   if (!deleted) {
     response.status(404).json({

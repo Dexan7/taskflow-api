@@ -1,66 +1,56 @@
+import * as projectRepository from "./repository.js";
+
 import type {
   CreateProjectInput,
   Project,
   UpdateProjectInput,
 } from "./types.js";
-import * as projectRepository from "./repository.js";
-import { createId } from "../../shared/id.js";
 
-export function getProjects(ownerId: string): Project[] {
+export async function getProjects(ownerId: string): Promise<Project[]> {
   return projectRepository.findAllByOwnerId(ownerId);
 }
 
-export function createProject(
+export async function createProject(
   ownerId: string,
   input: CreateProjectInput,
-): Project {
-  const project: Project = {
-    id: createId(),
-    name: input.name.trim(),
-    description: input.description?.trim() ?? "",
-    ownerId,
-  };
-
-  return projectRepository.save(project);
+): Promise<Project> {
+  return projectRepository.save(ownerId, input);
 }
 
-export function updateProject(
+export async function updateProject(
   ownerId: string,
   projectId: string,
   input: UpdateProjectInput,
-): Project | null {
-  const project = projectRepository.findById(projectId);
+): Promise<Project | null> {
+  const project = await projectRepository.findById(projectId);
 
   if (!project || project.ownerId !== ownerId) {
     return null;
   }
 
-  if (input.name !== undefined) {
-    project.name = input.name.trim();
-  }
-
-  if (input.description !== undefined) {
-    project.description = input.description.trim();
-  }
-
-  return projectRepository.update(project);
+  return projectRepository.update(projectId, input);
 }
 
-export function deleteProject(ownerId: string, projectId: string) {
-  const project = projectRepository.findById(projectId);
+export async function deleteProject(
+  ownerId: string,
+  projectId: string,
+): Promise<boolean> {
+  const project = await projectRepository.findById(projectId);
 
   if (!project || project.ownerId !== ownerId) {
-    return null;
+    return false;
   }
 
-  return projectRepository.remove(projectId);
+  await projectRepository.remove(projectId);
+
+  return true;
 }
 
-export function getProjectByIdForOwner(
+export async function getProjectByIdForOwner(
   projectId: string,
   ownerId: string,
-): Project | null {
-  const project = projectRepository.findById(projectId);
+): Promise<Project | null> {
+  const project = await projectRepository.findById(projectId);
 
   if (!project || project.ownerId !== ownerId) {
     return null;
