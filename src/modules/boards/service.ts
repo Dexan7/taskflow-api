@@ -1,12 +1,16 @@
-import crypto from "node:crypto";
-
 import * as boardRepository from "./repository.js";
 import * as projectService from "../projects/service.js";
 
 import type { Board, CreateBoardInput, UpdateBoardInput } from "./types.js";
 
-export function getBoards(ownerId: string, projectId: string): Board[] | null {
-  const project = projectService.getProjectByIdForOwner(projectId, ownerId);
+export async function getBoards(
+  ownerId: string,
+  projectId: string,
+): Promise<Board[] | null> {
+  const project = await projectService.getProjectByIdForOwner(
+    projectId,
+    ownerId,
+  );
 
   if (!project) {
     return null;
@@ -15,11 +19,11 @@ export function getBoards(ownerId: string, projectId: string): Board[] | null {
   return boardRepository.findAllByProjectId(projectId);
 }
 
-export function createBoard(
+export async function createBoard(
   ownerId: string,
   input: CreateBoardInput,
-): Board | null {
-  const project = projectService.getProjectByIdForOwner(
+): Promise<Board | null> {
+  const project = await projectService.getProjectByIdForOwner(
     input.projectId,
     ownerId,
   );
@@ -28,27 +32,21 @@ export function createBoard(
     return null;
   }
 
-  const board: Board = {
-    id: crypto.randomUUID(),
-    projectId: input.projectId,
-    name: input.name.trim(),
-  };
-
-  return boardRepository.save(board);
+  return boardRepository.save(input);
 }
 
-export function updateBoard(
+export async function updateBoard(
   ownerId: string,
   boardId: string,
   input: UpdateBoardInput,
-): Board | null {
-  const board = boardRepository.findById(boardId);
+): Promise<Board | null> {
+  const board = await boardRepository.findById(boardId);
 
   if (!board) {
     return null;
   }
 
-  const project = projectService.getProjectByIdForOwner(
+  const project = await projectService.getProjectByIdForOwner(
     board.projectId,
     ownerId,
   );
@@ -57,43 +55,44 @@ export function updateBoard(
     return null;
   }
 
-  if (input.name !== undefined) {
-    board.name = input.name.trim();
-  }
-
-  return boardRepository.update(board);
+  return boardRepository.update(boardId, input);
 }
 
-export function deleteBoard(ownerId: string, boardId: string): boolean | null {
-  const board = boardRepository.findById(boardId);
+export async function deleteBoard(
+  ownerId: string,
+  boardId: string,
+): Promise<boolean> {
+  const board = await boardRepository.findById(boardId);
 
   if (!board) {
-    return null;
+    return false;
   }
 
-  const project = projectService.getProjectByIdForOwner(
+  const project = await projectService.getProjectByIdForOwner(
     board.projectId,
     ownerId,
   );
 
   if (!project) {
-    return null;
+    return false;
   }
 
-  return boardRepository.remove(boardId);
+  await boardRepository.remove(boardId);
+
+  return true;
 }
 
-export function getBoardByIdForOwner(
+export async function getBoardByIdForOwner(
   boardId: string,
   ownerId: string,
-): Board | null {
-  const board = boardRepository.findById(boardId);
+): Promise<Board | null> {
+  const board = await boardRepository.findById(boardId);
 
   if (!board) {
     return null;
   }
 
-  const project = projectService.getProjectByIdForOwner(
+  const project = await projectService.getProjectByIdForOwner(
     board.projectId,
     ownerId,
   );

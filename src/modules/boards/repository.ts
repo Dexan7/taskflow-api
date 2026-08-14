@@ -1,40 +1,51 @@
-import type { Board } from "./types.js";
+import { prisma } from "../../db/prisma.js";
 
-const boards: Board[] = [];
+import type { Board, CreateBoardInput, UpdateBoardInput } from "./types.js";
 
-export function findAllByProjectId(projectId: string): Board[] {
-  return boards.filter((board) => board.projectId === projectId);
+export async function findAllByProjectId(projectId: string): Promise<Board[]> {
+  return prisma.board.findMany({
+    where: {
+      projectId,
+    },
+    orderBy: {
+      createdAt: "asc",
+    },
+  });
 }
 
-export function findById(id: string): Board | undefined {
-  return boards.find((board) => board.id === id);
+export async function findById(id: string): Promise<Board | null> {
+  return prisma.board.findUnique({
+    where: {
+      id,
+    },
+  });
 }
 
-export function save(board: Board): Board {
-  boards.push(board);
-  return board;
+export async function save(input: CreateBoardInput): Promise<Board> {
+  return prisma.board.create({
+    data: {
+      projectId: input.projectId,
+      name: input.name,
+    },
+  });
 }
 
-export function update(board: Board): Board {
-  const index = boards.findIndex((item) => item.id === board.id);
-
-  if (index === -1) {
-    return board;
-  }
-
-  boards[index] = board;
-
-  return board;
+export async function update(
+  id: string,
+  input: UpdateBoardInput,
+): Promise<Board> {
+  return prisma.board.update({
+    where: {
+      id,
+    },
+    data: input,
+  });
 }
 
-export function remove(id: string): boolean {
-  const index = boards.findIndex((board) => board.id === id);
-
-  if (index === -1) {
-    return false;
-  }
-
-  boards.splice(index, 1);
-
-  return true;
+export async function remove(id: string): Promise<void> {
+  await prisma.board.delete({
+    where: {
+      id,
+    },
+  });
 }
