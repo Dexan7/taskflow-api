@@ -8,8 +8,6 @@ Content-Type: application/json
   "password": "123456"
 }
 
-###
-
 ### Create project
 
 POST {{host}}/api/projects
@@ -24,8 +22,6 @@ Content-Type: application/json
   client.global.set("projectId", response.body.project.id);
 %}
 
-###
-
 ### Create board
 
 POST {{host}}/api/projects/{{projectId}}/boards
@@ -39,7 +35,6 @@ Content-Type: application/json
   client.global.set("boardId", response.body.board.id);
 %}
 
-###
 
 ### Create column
 
@@ -53,8 +48,6 @@ Content-Type: application/json
 > {%
   client.global.set("columnId", response.body.column.id);
 %}
-
-###
 
 ### Create task
 
@@ -70,13 +63,9 @@ Content-Type: application/json
   client.global.set("taskId", response.body.task.id);
 %}
 
-###
-
 ### Get tasks
 
 GET {{host}}/api/columns/{{columnId}}/tasks
-
-###
 
 ### Update task
 
@@ -87,8 +76,6 @@ Content-Type: application/json
   "title": "Implement JWT authentication",
   "description": "Access + Refresh tokens"
 }
-
-###
 
 ### Delete task
 

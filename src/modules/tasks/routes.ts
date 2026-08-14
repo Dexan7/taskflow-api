@@ -1,15 +1,24 @@
 import { Router } from "express";
 
+import { validate } from "../../middlewares/validate.js";
 import { requireAuth } from "../auth/middleware.js";
 
 import { createTask, deleteTask, getTasks, updateTask } from "./controller.js";
+
+import { createTaskSchema, updateTaskSchema } from "./schema.js";
 
 export const tasksRouter = Router();
 
 tasksRouter.use(requireAuth);
 
 tasksRouter.get("/columns/:columnId/tasks", getTasks);
-tasksRouter.post("/columns/:columnId/tasks", createTask);
 
-tasksRouter.patch("/tasks/:taskId", updateTask);
+tasksRouter.post(
+  "/columns/:columnId/tasks",
+  validate(createTaskSchema),
+  createTask,
+);
+
+tasksRouter.patch("/tasks/:taskId", validate(updateTaskSchema), updateTask);
+
 tasksRouter.delete("/tasks/:taskId", deleteTask);

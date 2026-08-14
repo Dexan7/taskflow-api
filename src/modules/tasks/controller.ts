@@ -39,29 +39,12 @@ export async function createTask(
 ) {
   const { columnId } = request.params;
 
-  const { title, description } = request.body as {
-    title?: string;
-    description?: string;
-  };
+  const body = request.body as Omit<CreateTaskInput, "columnId">;
 
-  if (!title) {
-    response.status(400).json({
-      message: "Task title is required",
-    });
-
-    return;
-  }
-
-  const input: CreateTaskInput = {
+  const task = await taskService.createTask(request.user!.id, {
     columnId,
-    title,
-  };
-
-  if (description !== undefined) {
-    input.description = description;
-  }
-
-  const task = await taskService.createTask(request.user!.id, input);
+    ...body,
+  });
 
   if (!task) {
     response.status(404).json({
@@ -82,28 +65,7 @@ export async function updateTask(
 ) {
   const { taskId } = request.params;
 
-  const { title, description } = request.body as {
-    title?: string;
-    description?: string;
-  };
-
-  if (title === undefined && description === undefined) {
-    response.status(400).json({
-      message: "Nothing to update",
-    });
-
-    return;
-  }
-
-  const input: UpdateTaskInput = {};
-
-  if (title !== undefined) {
-    input.title = title;
-  }
-
-  if (description !== undefined) {
-    input.description = description;
-  }
+  const input = request.body as UpdateTaskInput;
 
   const task = await taskService.updateTask(request.user!.id, taskId, input);
 
