@@ -31,3 +31,5 @@ Thumbs.db
 http/http-client.private.env.json
 
 /generated/prisma
+
+src/generated/
