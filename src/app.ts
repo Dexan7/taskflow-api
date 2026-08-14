@@ -1,14 +1,16 @@
 import express from "express";
-import { healthRouter } from "./routes/health.js";
-import { errorHandler } from "./middlewares/errorHandler.js";
 import cookieParser from "cookie-parser";
 import cors from "cors";
+
+import { healthRouter } from "./routes/health.js";
+import { errorHandler } from "./middlewares/errorHandler.js";
 import { env } from "./config/env.js";
-import { authRouter } from "./modules/auth/routes";
-import { API_PREFIX } from "./config/constants";
+import { API_PREFIX } from "./config/constants.js";
+
+import { authRouter } from "./modules/auth/routes.js";
 import { projectsRouter } from "./modules/projects/routes.js";
-import { boardsRouter } from "./modules/boards/routes";
-import { columnsRouter } from "./modules/columns/routes";
+import { boardsRouter } from "./modules/boards/routes.js";
+import { columnsRouter } from "./modules/columns/routes.js";
 import { tasksRouter } from "./modules/tasks/routes.js";
 
 export function createApp() {
@@ -26,12 +28,13 @@ export function createApp() {
 
   app.use(healthRouter);
 
-  app.use(errorHandler);
-
   app.use(`${API_PREFIX}/auth`, authRouter);
   app.use("/api/projects", projectsRouter);
   app.use("/api", boardsRouter);
   app.use("/api", columnsRouter);
   app.use("/api", tasksRouter);
+
+  app.use(errorHandler);
+
   return app;
 }
