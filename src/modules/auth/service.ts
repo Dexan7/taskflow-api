@@ -1,4 +1,6 @@
 import crypto from "node:crypto";
+import bcrypt from "bcryptjs";
+
 import type {
   LoginResult,
   RefreshResult,
@@ -6,7 +8,7 @@ import type {
   SessionUser,
 } from "./types.js";
 import { ACCESS_SESSION_TTL, REFRESH_SESSION_TTL } from "./config.js";
-import * as sessionRepository from "./repository.js";
+import * as authRepository from "./repository.js";
 
 function createSessionId(): string {
   return crypto.randomUUID();
@@ -50,30 +52,48 @@ function getValidSession(
   return session;
 }
 
-const mockUser: SessionUser = {
-  id: "user-1",
-  name: "Dmytro",
-  email: "test@example.com",
-};
+function toSessionUser(user: {
+  id: string;
+  name: string;
+  email: string;
+}): SessionUser {
+  return {
+    id: user.id,
+    name: user.name,
+    email: user.email,
+  };
+}
 
-export function login(email: string, _password: string): LoginResult {
+export async function login(
+  email: string,
+  password: string,
+): Promise<LoginResult | null> {
+  const user = await authRepository.findByEmail(email);
+
+  if (!user) {
+    return null;
+  }
+
+  const passwordMatches = await bcrypt.compare(password, user.password);
+
+  if (!passwordMatches) {
+    return null;
+  }
+
   const accessSessionId = createSession(
-    sessionRepository.saveAccessSession,
-    mockUser.id,
+    authRepository.saveAccessSession,
+    user.id,
     ACCESS_SESSION_TTL,
   );
 
   const refreshSessionId = createSession(
-    sessionRepository.saveRefreshSession,
-    mockUser.id,
+    authRepository.saveRefreshSession,
+    user.id,
     REFRESH_SESSION_TTL,
   );
 
   return {
-    user: {
-      ...mockUser,
-      email,
-    },
+    user: toSessionUser(user),
     accessSessionId,
     refreshSessionId,
     accessSessionTtl: ACCESS_SESSION_TTL,
@@ -81,10 +101,12 @@ export function login(email: string, _password: string): LoginResult {
   };
 }
 
-export function getCurrentUser(accessSessionId?: string): SessionUser | null {
+export async function getCurrentUser(
+  accessSessionId?: string,
+): Promise<SessionUser | null> {
   const session = getValidSession(
-    sessionRepository.getAccessSession,
-    sessionRepository.deleteAccessSession,
+    authRepository.getAccessSession,
+    authRepository.deleteAccessSession,
     accessSessionId,
   );
 
@@ -92,7 +114,13 @@ export function getCurrentUser(accessSessionId?: string): SessionUser | null {
     return null;
   }
 
-  return mockUser;
+  const user = await authRepository.findById(session.userId);
+
+  if (!user) {
+    return null;
+  }
+
+  return toSessionUser(user);
 }
 
 export function refreshSession(
@@ -100,8 +128,8 @@ export function refreshSession(
   previousAccessSessionId?: string,
 ): RefreshResult | null {
   const refreshSession = getValidSession(
-    sessionRepository.getRefreshSession,
-    sessionRepository.deleteRefreshSession,
+    authRepository.getRefreshSession,
+    authRepository.deleteRefreshSession,
     refreshSessionId,
   );
 
@@ -110,11 +138,11 @@ export function refreshSession(
   }
 
   if (previousAccessSessionId) {
-    sessionRepository.deleteAccessSession(previousAccessSessionId);
+    authRepository.deleteAccessSession(previousAccessSessionId);
   }
 
   const accessSessionId = createSession(
-    sessionRepository.saveAccessSession,
+    authRepository.saveAccessSession,
     refreshSession.userId,
     ACCESS_SESSION_TTL,
   );
@@ -130,10 +158,10 @@ export function logout(
   refreshSessionId?: string,
 ): void {
   if (accessSessionId) {
-    sessionRepository.deleteAccessSession(accessSessionId);
+    authRepository.deleteAccessSession(accessSessionId);
   }
 
   if (refreshSessionId) {
-    sessionRepository.deleteRefreshSession(refreshSessionId);
+    authRepository.deleteRefreshSession(refreshSessionId);
   }
 }

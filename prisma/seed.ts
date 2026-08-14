@@ -1,5 +1,6 @@
 import "dotenv/config";
 
+import bcrypt from "bcryptjs";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../src/generated/prisma/client.js";
 
@@ -12,15 +13,22 @@ const prisma = new PrismaClient({
 });
 
 async function main() {
+  const password = await bcrypt.hash("123456", 12);
+
   await prisma.user.upsert({
     where: {
       id: "user-1",
     },
-    update: {},
+    update: {
+      name: "Dmytro",
+      email: "test@example.com",
+      password,
+    },
     create: {
       id: "user-1",
+      name: "Dmytro",
       email: "test@example.com",
-      password: "123456",
+      password,
     },
   });
 

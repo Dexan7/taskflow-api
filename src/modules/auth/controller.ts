@@ -1,8 +1,9 @@
 import type { Request, Response } from "express";
-import { ACCESS_COOKIE, REFRESH_COOKIE, cookieOptions } from "./config.js";
-import * as authService from "./service.js";
 
-export function login(request: Request, response: Response) {
+import * as authService from "./service.js";
+import { ACCESS_COOKIE, REFRESH_COOKIE } from "./config.js";
+
+export async function login(request: Request, response: Response) {
   const { email, password } = request.body as {
     email?: string;
     password?: string;
@@ -15,15 +16,22 @@ export function login(request: Request, response: Response) {
     return;
   }
 
-  const result = authService.login(email, password);
+  const result = await authService.login(email, password);
+
+  if (!result) {
+    response.status(401).json({
+      message: "Invalid credentials",
+    });
+    return;
+  }
 
   response.cookie(ACCESS_COOKIE, result.accessSessionId, {
-    ...cookieOptions,
+    httpOnly: true,
     maxAge: result.accessSessionTtl,
   });
 
   response.cookie(REFRESH_COOKIE, result.refreshSessionId, {
-    ...cookieOptions,
+    httpOnly: true,
     maxAge: result.refreshSessionTtl,
   });
 
@@ -39,10 +47,8 @@ export function me(request: Request, response: Response) {
 }
 
 export function refresh(request: Request, response: Response) {
-  const refreshSessionId = request.cookies[REFRESH_COOKIE] as
-    string | undefined;
-  const previousAccessSessionId = request.cookies[ACCESS_COOKIE] as
-    string | undefined;
+  const refreshSessionId = request.cookies?.[REFRESH_COOKIE];
+  const previousAccessSessionId = request.cookies?.[ACCESS_COOKIE];
 
   const result = authService.refreshSession(
     refreshSessionId,
@@ -51,28 +57,27 @@ export function refresh(request: Request, response: Response) {
 
   if (!result) {
     response.status(401).json({
-      message: "Session expired",
+      message: "Invalid refresh session",
     });
     return;
   }
 
   response.cookie(ACCESS_COOKIE, result.accessSessionId, {
-    ...cookieOptions,
+    httpOnly: true,
     maxAge: result.accessSessionTtl,
   });
 
-  response.sendStatus(204);
+  response.status(204).send();
 }
 
 export function logout(request: Request, response: Response) {
-  const accessSessionId = request.cookies[ACCESS_COOKIE] as string | undefined;
-  const refreshSessionId = request.cookies[REFRESH_COOKIE] as
-    string | undefined;
+  const accessSessionId = request.cookies?.[ACCESS_COOKIE];
+  const refreshSessionId = request.cookies?.[REFRESH_COOKIE];
 
   authService.logout(accessSessionId, refreshSessionId);
 
-  response.clearCookie(ACCESS_COOKIE, cookieOptions);
-  response.clearCookie(REFRESH_COOKIE, cookieOptions);
+  response.clearCookie(ACCESS_COOKIE);
+  response.clearCookie(REFRESH_COOKIE);
 
-  response.sendStatus(204);
+  response.status(204).send();
 }
