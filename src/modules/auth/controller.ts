@@ -1,37 +1,38 @@
 import type { Request, Response } from "express";
 
-import * as authService from "./service.js";
 import { ACCESS_COOKIE, REFRESH_COOKIE } from "./config.js";
+import * as authService from "./service.js";
 
-export async function login(request: Request, response: Response) {
-  const { email, password } = request.body as {
-    email?: string;
-    password?: string;
-  };
+type LoginBody = {
+  email: string;
+  password: string;
+};
 
-  if (!email || !password) {
-    response.status(400).json({
-      message: "Email and password are required",
-    });
-    return;
-  }
+export async function login(
+  request: Request<unknown, unknown, LoginBody>,
+  response: Response,
+) {
+  const { email, password } = request.body;
 
   const result = await authService.login(email, password);
 
   if (!result) {
     response.status(401).json({
-      message: "Invalid credentials",
+      message: "Invalid email or password",
     });
+
     return;
   }
 
   response.cookie(ACCESS_COOKIE, result.accessSessionId, {
     httpOnly: true,
+    sameSite: "strict",
     maxAge: result.accessSessionTtl,
   });
 
   response.cookie(REFRESH_COOKIE, result.refreshSessionId, {
     httpOnly: true,
+    sameSite: "strict",
     maxAge: result.refreshSessionTtl,
   });
 
@@ -40,17 +41,18 @@ export async function login(request: Request, response: Response) {
   });
 }
 
-export function me(request: Request, response: Response) {
+export async function me(request: Request, response: Response) {
   response.json({
     user: request.user,
   });
 }
 
-export function refresh(request: Request, response: Response) {
+export async function refresh(request: Request, response: Response) {
   const refreshSessionId = request.cookies?.[REFRESH_COOKIE];
+
   const previousAccessSessionId = request.cookies?.[ACCESS_COOKIE];
 
-  const result = authService.refreshSession(
+  const result = await authService.refreshSession(
     refreshSessionId,
     previousAccessSessionId,
   );
@@ -59,25 +61,28 @@ export function refresh(request: Request, response: Response) {
     response.status(401).json({
       message: "Invalid refresh session",
     });
+
     return;
   }
 
   response.cookie(ACCESS_COOKIE, result.accessSessionId, {
     httpOnly: true,
+    sameSite: "strict",
     maxAge: result.accessSessionTtl,
   });
 
-  response.status(204).send();
+  response.sendStatus(204);
 }
 
-export function logout(request: Request, response: Response) {
+export async function logout(request: Request, response: Response) {
   const accessSessionId = request.cookies?.[ACCESS_COOKIE];
+
   const refreshSessionId = request.cookies?.[REFRESH_COOKIE];
 
-  authService.logout(accessSessionId, refreshSessionId);
+  await authService.logout(accessSessionId, refreshSessionId);
 
   response.clearCookie(ACCESS_COOKIE);
   response.clearCookie(REFRESH_COOKIE);
 
-  response.status(204).send();
+  response.sendStatus(204);
 }
