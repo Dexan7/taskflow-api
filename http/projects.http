@@ -1,0 +1,44 @@
+### Login
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123456"
+}
+
+###
+
+### Get projects
+
+GET {{host}}/api/projects
+
+###
+
+### Create project
+
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "TaskFlow",
+  "description": "Kanban board"
+}
+
+> {%
+  client.global.set("projectId", response.body.project.id);
+%}
+
+### Update project
+
+PATCH {{host}}/api/projects/{{projectId}}
+Content-Type: application/json
+
+{
+  "name": "TaskFlow v2"
+}
+
+### Delete project
+
+DELETE {{host}}/api/projects/{{projectId}}
