@@ -55,3 +55,16 @@ export function deleteProject(ownerId: string, projectId: string) {
 
   return projectRepository.remove(projectId);
 }
+
+export function getProjectByIdForOwner(
+  projectId: string,
+  ownerId: string,
+): Project | null {
+  const project = projectRepository.findById(projectId);
+
+  if (!project || project.ownerId !== ownerId) {
+    return null;
+  }
+
+  return project;
+}

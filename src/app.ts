@@ -7,6 +7,7 @@ import { env } from "./config/env.js";
 import { authRouter } from "./modules/auth/routes";
 import { API_PREFIX } from "./config/constants";
 import { projectsRouter } from "./modules/projects/routes.js";
+import { boardsRouter } from "./modules/boards/routes";
 
 export function createApp() {
   const app = express();
@@ -28,6 +29,8 @@ export function createApp() {
   app.use(`${API_PREFIX}/auth`, authRouter);
 
   app.use("/api/projects", projectsRouter);
+
+  app.use("/api", boardsRouter);
 
   return app;
 }
