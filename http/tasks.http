@@ -1,0 +1,95 @@
+### Login
+
+POST {{host}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "test@example.com",
+  "password": "123456"
+}
+
+###
+
+### Create project
+
+POST {{host}}/api/projects
+Content-Type: application/json
+
+{
+  "name": "TaskFlow",
+  "description": "Kanban board"
+}
+
+> {%
+  client.global.set("projectId", response.body.project.id);
+%}
+
+###
+
+### Create board
+
+POST {{host}}/api/projects/{{projectId}}/boards
+Content-Type: application/json
+
+{
+  "name": "Main Board"
+}
+
+> {%
+  client.global.set("boardId", response.body.board.id);
+%}
+
+###
+
+### Create column
+
+POST {{host}}/api/boards/{{boardId}}/columns
+Content-Type: application/json
+
+{
+  "name": "To Do"
+}
+
+> {%
+  client.global.set("columnId", response.body.column.id);
+%}
+
+###
+
+### Create task
+
+POST {{host}}/api/columns/{{columnId}}/tasks
+Content-Type: application/json
+
+{
+  "title": "Implement authentication",
+  "description": "Add access and refresh tokens"
+}
+
+> {%
+  client.global.set("taskId", response.body.task.id);
+%}
+
+###
+
+### Get tasks
+
+GET {{host}}/api/columns/{{columnId}}/tasks
+
+###
+
+### Update task
+
+PATCH {{host}}/api/tasks/{{taskId}}
+Content-Type: application/json
+
+{
+  "title": "Implement JWT authentication",
+  "description": "Access + Refresh tokens"
+}
+
+###
+
+### Delete task
+
+DELETE {{host}}/api/tasks/{{taskId}}
