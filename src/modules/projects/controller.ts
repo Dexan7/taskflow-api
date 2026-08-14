@@ -1,7 +1,6 @@
 import type { Request, Response } from "express";
 
 import * as projectService from "./service.js";
-
 import type { CreateProjectInput, UpdateProjectInput } from "./types.js";
 
 type ProjectParams = {
@@ -17,25 +16,17 @@ export async function getProjects(request: Request, response: Response) {
 }
 
 export async function createProject(request: Request, response: Response) {
-  const { name, description } = request.body as {
-    name?: string;
+  const body = request.body as {
+    name: string;
     description?: string;
   };
 
-  if (!name) {
-    response.status(400).json({
-      message: "Project name is required",
-    });
-
-    return;
-  }
-
   const input: CreateProjectInput = {
-    name,
+    name: body.name,
   };
 
-  if (description !== undefined) {
-    input.description = description;
+  if (body.description !== undefined) {
+    input.description = body.description;
   }
 
   const project = await projectService.createProject(request.user!.id, input);
@@ -51,12 +42,7 @@ export async function updateProject(
 ) {
   const { projectId } = request.params;
 
-  const { name, description } = request.body as {
-    name?: string;
-    description?: string;
-  };
-
-  if (name === undefined && description === undefined) {
+  if (Object.keys(request.body).length === 0) {
     response.status(400).json({
       message: "Nothing to update",
     });
@@ -64,14 +50,19 @@ export async function updateProject(
     return;
   }
 
+  const body = request.body as {
+    name?: string;
+    description?: string;
+  };
+
   const input: UpdateProjectInput = {};
 
-  if (name !== undefined) {
-    input.name = name;
+  if (body.name !== undefined) {
+    input.name = body.name;
   }
 
-  if (description !== undefined) {
-    input.description = description;
+  if (body.description !== undefined) {
+    input.description = body.description;
   }
 
   const project = await projectService.updateProject(
