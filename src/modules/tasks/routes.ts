@@ -3,9 +3,19 @@ import { Router } from "express";
 import { validate } from "../../middlewares/validate.js";
 import { requireAuth } from "../auth/middleware.js";
 
-import { createTask, deleteTask, getTasks, updateTask } from "./controller.js";
+import {
+  createTask,
+  deleteTask,
+  getTasks,
+  reorderTasks,
+  updateTask,
+} from "./controller.js";
 
-import { createTaskSchema, updateTaskSchema } from "./schema.js";
+import {
+  createTaskSchema,
+  reorderTasksSchema,
+  updateTaskSchema,
+} from "./schema.js";
 
 export const tasksRouter = Router();
 
@@ -18,6 +28,8 @@ tasksRouter.post(
   validate(createTaskSchema),
   createTask,
 );
+
+tasksRouter.patch("/tasks/reorder", validate(reorderTasksSchema), reorderTasks);
 
 tasksRouter.patch("/tasks/:taskId", validate(updateTaskSchema), updateTask);
 

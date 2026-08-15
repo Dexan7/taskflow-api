@@ -1,6 +1,11 @@
 import { prisma } from "../../db/prisma.js";
 
-import type { CreateTaskInput, Task, UpdateTaskInput } from "./types.js";
+import type {
+  CreateTaskInput,
+  Task,
+  UpdateTaskInput,
+  ReorderTaskInput,
+} from "./types.js";
 
 function toTask(task: {
   id: string;
@@ -95,4 +100,20 @@ export async function remove(id: string): Promise<void> {
       id,
     },
   });
+}
+
+export async function reorder(tasks: ReorderTaskInput[]): Promise<void> {
+  await prisma.$transaction(
+    tasks.map((task) =>
+      prisma.task.update({
+        where: {
+          id: task.id,
+        },
+        data: {
+          columnId: task.columnId,
+          order: task.order,
+        },
+      }),
+    ),
+  );
 }

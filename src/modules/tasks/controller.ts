@@ -100,3 +100,25 @@ export async function deleteTask(
 
   response.sendStatus(204);
 }
+
+export async function reorderTasks(request: Request, response: Response) {
+  const { tasks } = request.body as {
+    tasks: {
+      id: string;
+      columnId: string;
+      order: number;
+    }[];
+  };
+
+  const reordered = await taskService.reorderTasks(request.user!.id, tasks);
+
+  if (!reordered) {
+    response.status(404).json({
+      message: "Task or column not found",
+    });
+
+    return;
+  }
+
+  response.sendStatus(204);
+}

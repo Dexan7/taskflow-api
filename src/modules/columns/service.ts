@@ -1,7 +1,12 @@
 import * as boardService from "../boards/service.js";
 import * as columnRepository from "./repository.js";
 
-import type { Column, CreateColumnInput, UpdateColumnInput } from "./types.js";
+import type {
+  Column,
+  CreateColumnInput,
+  UpdateColumnInput,
+  ReorderColumnInput,
+} from "./types.js";
 
 export async function getColumns(
   ownerId: string,
@@ -98,4 +103,21 @@ export async function getColumnByIdForOwner(
   }
 
   return column;
+}
+
+export async function reorderColumns(
+  ownerId: string,
+  columns: ReorderColumnInput[],
+): Promise<boolean> {
+  for (const column of columns) {
+    const existingColumn = await getColumnByIdForOwner(column.id, ownerId);
+
+    if (!existingColumn) {
+      return false;
+    }
+  }
+
+  await columnRepository.reorder(columns);
+
+  return true;
 }

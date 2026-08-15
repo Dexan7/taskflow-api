@@ -114,3 +114,27 @@ export async function deleteColumn(
 
   response.sendStatus(204);
 }
+
+export async function reorderColumns(request: Request, response: Response) {
+  const { columns } = request.body as {
+    columns: {
+      id: string;
+      order: number;
+    }[];
+  };
+
+  const reordered = await columnService.reorderColumns(
+    request.user!.id,
+    columns,
+  );
+
+  if (!reordered) {
+    response.status(404).json({
+      message: "Column not found",
+    });
+
+    return;
+  }
+
+  response.sendStatus(204);
+}

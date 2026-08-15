@@ -46,7 +46,7 @@ Content-Type: application/json
 }
 
 > {%
-  client.global.set("columnId", response.body.column.id);
+  client.global.set("secondColumnId", response.body.column.id);
 %}
 
 ### Create task
@@ -65,7 +65,22 @@ Content-Type: application/json
 
 ### Get tasks
 
-GET {{host}}/api/columns/{{columnId}}/tasks
+GET {{host}}/api/columns/{{secondColumnId}}/tasks
+
+### Reorder tasks
+
+PATCH {{host}}/api/tasks/reorder
+Content-Type: application/json
+
+{
+  "tasks": [
+    {
+      "id": "{{taskId}}",
+      "columnId": "{{secondColumnId}}",
+      "order": 0
+    }
+  ]
+}
 
 ### Update task
 

@@ -13,3 +13,8 @@ export interface CreateColumnInput {
 export interface UpdateColumnInput {
   name?: string;
 }
+
+export interface ReorderColumnInput {
+  id: string;
+  order: number;
+}

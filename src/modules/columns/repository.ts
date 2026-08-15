@@ -1,6 +1,11 @@
 import { prisma } from "../../db/prisma.js";
 
-import type { Column, CreateColumnInput, UpdateColumnInput } from "./types.js";
+import type {
+  Column,
+  CreateColumnInput,
+  UpdateColumnInput,
+  ReorderColumnInput,
+} from "./types.js";
 
 export async function findAllByBoardId(boardId: string): Promise<Column[]> {
   return prisma.column.findMany({
@@ -52,4 +57,19 @@ export async function remove(id: string): Promise<void> {
       id,
     },
   });
+}
+
+export async function reorder(columns: ReorderColumnInput[]): Promise<void> {
+  await prisma.$transaction(
+    columns.map((column) =>
+      prisma.column.update({
+        where: {
+          id: column.id,
+        },
+        data: {
+          order: column.order,
+        },
+      }),
+    ),
+  );
 }

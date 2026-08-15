@@ -35,3 +35,13 @@ export const updateTaskSchema = z
       message: "Nothing to update",
     },
   );
+
+export const reorderTasksSchema = z.object({
+  tasks: z.array(
+    z.object({
+      id: z.string().min(1),
+      columnId: z.string().min(1),
+      order: z.number().int().min(0),
+    }),
+  ),
+});

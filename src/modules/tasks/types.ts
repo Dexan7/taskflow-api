@@ -18,3 +18,9 @@ export interface UpdateTaskInput {
   title?: string;
   description?: string;
 }
+
+export interface ReorderTaskInput {
+  id: string;
+  columnId: string;
+  order: number;
+}

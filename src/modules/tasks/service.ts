@@ -1,7 +1,12 @@
 import * as columnService from "../columns/service.js";
 import * as taskRepository from "./repository.js";
 
-import type { CreateTaskInput, Task, UpdateTaskInput } from "./types.js";
+import type {
+  CreateTaskInput,
+  Task,
+  UpdateTaskInput,
+  ReorderTaskInput,
+} from "./types.js";
 
 export async function getTasks(
   ownerId: string,
@@ -101,4 +106,30 @@ export async function getTaskByIdForOwner(
   }
 
   return task;
+}
+
+export async function reorderTasks(
+  ownerId: string,
+  tasks: ReorderTaskInput[],
+): Promise<boolean> {
+  for (const task of tasks) {
+    const existingTask = await getTaskByIdForOwner(task.id, ownerId);
+
+    if (!existingTask) {
+      return false;
+    }
+
+    const targetColumn = await columnService.getColumnByIdForOwner(
+      task.columnId,
+      ownerId,
+    );
+
+    if (!targetColumn) {
+      return false;
+    }
+  }
+
+  await taskRepository.reorder(tasks);
+
+  return true;
 }

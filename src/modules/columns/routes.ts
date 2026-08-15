@@ -7,10 +7,15 @@ import {
   createColumn,
   deleteColumn,
   getColumns,
+  reorderColumns,
   updateColumn,
 } from "./controller.js";
 
-import { createColumnSchema, updateColumnSchema } from "./schema.js";
+import {
+  createColumnSchema,
+  reorderColumnsSchema,
+  updateColumnSchema,
+} from "./schema.js";
 
 export const columnsRouter = Router();
 
@@ -22,6 +27,13 @@ columnsRouter.post(
   "/boards/:boardId/columns",
   validate(createColumnSchema),
   createColumn,
+);
+
+// ВАЖНО: reorder должен быть раньше /columns/:columnId
+columnsRouter.patch(
+  "/columns/reorder",
+  validate(reorderColumnsSchema),
+  reorderColumns,
 );
 
 columnsRouter.patch(

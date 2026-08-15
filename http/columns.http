@@ -63,6 +63,32 @@ Content-Type: application/json
   "name": "In Progress"
 }
 
+### Reorder columns
+
+PATCH {{host}}/api/columns/reorder
+Content-Type: application/json
+
+{
+  "columns": [
+    {
+      "id": "cmst2fjzc000047z7djurypbg",
+      "order": 3
+    },
+    {
+      "id": "cmsslz3fe0002snz7dxv18hy3",
+      "order": 1
+    },
+    {
+      "id": "cmst285dw0001zoz7zwnsu17x",
+      "order": 2
+    },
+    {
+      "id": "cmst2844d0000zoz7h72pj5xn",
+      "order": 0
+    }
+  ]
+}
+
 
 ### Delete column
 
