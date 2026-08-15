@@ -112,3 +112,24 @@ export async function deleteBoard(
 
   response.sendStatus(204);
 }
+
+export async function getBoard(
+  request: Request<BoardParams>,
+  response: Response,
+) {
+  const { boardId } = request.params;
+
+  const board = await boardService.getBoardDetails(request.user!.id, boardId);
+
+  if (!board) {
+    response.status(404).json({
+      message: "Board not found",
+    });
+
+    return;
+  }
+
+  response.json({
+    board,
+  });
+}

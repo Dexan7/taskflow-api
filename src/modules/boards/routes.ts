@@ -6,6 +6,7 @@ import { requireAuth } from "../auth/middleware.js";
 import {
   createBoard,
   deleteBoard,
+  getBoard,
   getBoards,
   updateBoard,
 } from "./controller.js";
@@ -23,6 +24,8 @@ boardsRouter.post(
   validate(createBoardSchema),
   createBoard,
 );
+
+boardsRouter.get("/boards/:boardId", getBoard);
 
 boardsRouter.patch(
   "/boards/:boardId",

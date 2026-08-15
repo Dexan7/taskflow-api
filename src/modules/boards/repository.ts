@@ -1,6 +1,11 @@
 import { prisma } from "../../db/prisma.js";
 
-import type { Board, CreateBoardInput, UpdateBoardInput } from "./types.js";
+import type {
+  Board,
+  CreateBoardInput,
+  UpdateBoardInput,
+  BoardDetails,
+} from "./types.js";
 
 export async function findAllByProjectId(projectId: string): Promise<Board[]> {
   return prisma.board.findMany({
@@ -48,4 +53,51 @@ export async function remove(id: string): Promise<void> {
       id,
     },
   });
+}
+
+export async function findDetailsById(
+  id: string,
+): Promise<BoardDetails | null> {
+  const board = await prisma.board.findUnique({
+    where: {
+      id,
+    },
+    include: {
+      columns: {
+        orderBy: {
+          order: "asc",
+        },
+        include: {
+          tasks: {
+            orderBy: {
+              order: "asc",
+            },
+          },
+        },
+      },
+    },
+  });
+
+  if (!board) {
+    return null;
+  }
+
+  return {
+    id: board.id,
+    name: board.name,
+    projectId: board.projectId,
+    columns: board.columns.map((column) => ({
+      id: column.id,
+      name: column.name,
+      order: column.order,
+      boardId: column.boardId,
+      tasks: column.tasks.map((task) => ({
+        id: task.id,
+        title: task.title,
+        ...(task.description !== null ? { description: task.description } : {}),
+        order: task.order,
+        columnId: task.columnId,
+      })),
+    })),
+  };
 }

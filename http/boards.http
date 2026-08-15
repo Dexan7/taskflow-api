@@ -39,6 +39,10 @@ Content-Type: application/json
 
 GET {{host}}/api/projects/{{projectId}}/boards
 
+### Get board
+
+GET {{host}}/api/boards/{{boardId}}
+
 ### Update board
 
 PATCH {{host}}/api/boards/{{boardId}}

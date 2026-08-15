@@ -1,7 +1,12 @@
 import * as boardRepository from "./repository.js";
 import * as projectService from "../projects/service.js";
 
-import type { Board, CreateBoardInput, UpdateBoardInput } from "./types.js";
+import type {
+  Board,
+  CreateBoardInput,
+  UpdateBoardInput,
+  BoardDetails,
+} from "./types.js";
 
 export async function getBoards(
   ownerId: string,
@@ -102,4 +107,26 @@ export async function getBoardByIdForOwner(
   }
 
   return board;
+}
+
+export async function getBoardDetails(
+  ownerId: string,
+  boardId: string,
+): Promise<BoardDetails | null> {
+  const board = await boardRepository.findById(boardId);
+
+  if (!board) {
+    return null;
+  }
+
+  const project = await projectService.getProjectByIdForOwner(
+    board.projectId,
+    ownerId,
+  );
+
+  if (!project) {
+    return null;
+  }
+
+  return boardRepository.findDetailsById(boardId);
 }
