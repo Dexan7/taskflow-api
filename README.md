@@ -1,78 +1,82 @@
 # TaskFlow API
 
-Backend API for TaskFlow — a Kanban application built with Node.js, Express and TypeScript.
+Backend API for **TaskFlow** — a Kanban-style project management application built with Node.js, Express, TypeScript, PostgreSQL, and Prisma.
 
-> ⚠️ The project is under active development.
+The project provides authentication, project management, Kanban boards, columns, tasks, and drag & drop support through REST endpoints.
+
+---
+
+## Features
+
+- User registration and authentication
+- Cookie-based access & refresh sessions
+- Project management
+- Board management
+- Column management
+- Task management
+- Drag & drop support
+- Task movement between columns
+- Zod request validation
+- Ownership-based authorization
+- PostgreSQL persistence with Prisma ORM
 
 ---
 
 ## Tech Stack
 
 - Node.js
-- Express
 - TypeScript
+- Express
+- PostgreSQL
+- Prisma ORM
+- Zod
+- bcryptjs
 
 ---
 
 ## Project Structure
 
 ```text
-src
-├── config
-├── middlewares
-├── modules
-│   └── auth
-│       ├── controller.ts
-│       ├── middleware.ts
-│       ├── repository.ts
-│       ├── routes.ts
-│       ├── service.ts
-│       ├── config.ts
-│       └── types.ts
-├── routes
-├── types
-├── app.ts
-└── index.ts
+src/
+├── config/
+├── db/
+├── generated/
+├── middlewares/
+├── modules/
+│   ├── auth/
+│   ├── projects/
+│   ├── boards/
+│   ├── columns/
+│   └── tasks/
+├── routes/
+├── shared/
+└── types/
 ```
 
----
-
-## Architecture
-
-Each feature is organized as a separate module.
+Each module follows a simple layered architecture:
 
 ```text
-HTTP Request
-      │
-      ▼
-Routes
-      │
-      ▼
-Controller
-      │
-      ▼
-Service
-      │
-      ▼
-Repository
-      │
-      ▼
-Storage
+controller
+service
+repository
+schema
+types
+routes
 ```
-
-### Responsibilities
-
-| Layer | Responsibility |
-|--------|----------------|
-| Routes | Maps endpoints to controllers |
-| Controller | Handles HTTP requests and responses |
-| Service | Contains business logic |
-| Repository | Works with data storage |
-| Storage | Database / Redis / In-memory storage |
 
 ---
 
-## Getting Started
+## API Documentation
+
+The complete REST API contract is available here:
+
+```
+docs/API.md
+```
+
+---
+
+## Installation
 
 Install dependencies
 
@@ -80,22 +84,28 @@ Install dependencies
 npm install
 ```
 
-Run development server
+Generate Prisma Client
+
+```bash
+npx prisma generate
+```
+
+Run database migrations
+
+```bash
+npx prisma migrate dev
+```
+
+Seed the database
+
+```bash
+npx tsx prisma/seed.ts
+```
+
+Start development server
 
 ```bash
 npm run dev
-```
-
-Build
-
-```bash
-npm run build
-```
-
-Start production build
-
-```bash
-npm start
 ```
 
 Type checking
@@ -106,41 +116,49 @@ npm run typecheck
 
 ---
 
-## HTTP Client
+## Environment Variables
 
-API requests are stored in the `http/` directory.
+Create a `.env` file:
 
-```text
-http/
-├── auth.http
-├── projects.http
-├── boards.http
-└── tasks.http
+```env
+DATABASE_URL=postgresql://...
+FRONTEND_ORIGIN=http://localhost:5173
+ACCESS_TOKEN_TTL=900
+REFRESH_TOKEN_TTL=604800
 ```
 
-These files can be executed directly from JetBrains IDEs using the built-in HTTP Client.
+---
+
+## Authentication
+
+Authentication uses HTTP-only cookies.
+
+Frontend requests must include credentials:
+
+```ts
+fetch(url, {
+  credentials: "include",
+});
+```
 
 ---
 
-## Current Features
+## Status
 
-- Health check
+Current implementation includes:
+
 - Authentication
-  - Login
-  - Current user
-  - Refresh session
-  - Logout
-
----
-
-## Roadmap
-
 - Projects
 - Boards
+- Columns
 - Tasks
-- Comments
-- PostgreSQL
-- Redis
-- Docker
-- Tests
-- CI/CD
+- Drag & Drop API
+- Request validation
+- Ownership checks
+
+Future improvements may include:
+
+- React frontend
+- Optimistic updates
+- Real-time collaboration
+- Activity history
