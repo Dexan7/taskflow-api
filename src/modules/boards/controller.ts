@@ -11,10 +11,11 @@ type ProjectParams = {
   projectId: string;
 };
 
-export async function getBoards(request: Request, response: Response) {
-  const { projectId } = request.query as {
-    projectId: string;
-  };
+export async function getBoards(
+  request: Request<ProjectParams>,
+  response: Response,
+) {
+  const { projectId } = request.params;
 
   const boards = await boardService.getBoards(request.user!.id, projectId);
 
